@@ -41,7 +41,6 @@ export async function geocodeCity(name: string, signal?: AbortSignal): Promise<G
   return city;
 }
 
-// Always requests Celsius: SavedLocation.weather.tempC is stored in °C, converted only for display.
 export async function fetchWeather(coords: Coords, signal?: AbortSignal): Promise<Weather> {
   const params = new URLSearchParams({
     latitude: String(coords.latitude),
@@ -56,4 +55,13 @@ export async function fetchWeather(coords: Coords, signal?: AbortSignal): Promis
     code: data.current.weather_code,
     fetchedAt: Date.now(),
   };
+}
+
+export async function searchCityWeather(
+  name: string,
+  signal?: AbortSignal,
+): Promise<{ city: GeocodingResult; weather: Weather }> {
+  const city = await geocodeCity(name, signal);
+  const weather = await fetchWeather(city, signal);
+  return { city, weather };
 }
