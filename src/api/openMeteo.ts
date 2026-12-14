@@ -1,4 +1,4 @@
-import type { Coords, Weather } from '../types';
+import type { Coords, Place, Weather } from '../types';
 import { isForecastResponse, isGeocodingResponse, type GeocodingResult } from './guards';
 
 const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search';
@@ -60,8 +60,10 @@ export async function fetchWeather(coords: Coords, signal?: AbortSignal): Promis
 export async function searchCityWeather(
   name: string,
   signal?: AbortSignal,
-): Promise<{ city: GeocodingResult; weather: Weather }> {
+): Promise<{ place: Place; weather: Weather }> {
   const city = await geocodeCity(name, signal);
   const weather = await fetchWeather(city, signal);
-  return { city, weather };
+  const place: Place = { name: city.name, latitude: city.latitude, longitude: city.longitude };
+  if (city.country) place.country = city.country;
+  return { place, weather };
 }

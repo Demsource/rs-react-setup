@@ -1,14 +1,19 @@
-import type { GeocodingResult } from '../api/guards';
-import type { Units, Weather } from '../types';
+import type { Coords, Place, Units, Weather } from '../types';
 import { WeatherCard } from './WeatherCard';
 
 export type SearchState =
   | { status: 'idle' }
   | { status: 'loading' }
-  | { status: 'success'; city: GeocodingResult; weather: Weather; units: Units }
+  | { status: 'success'; place: Place; weather: Weather; units: Units }
   | { status: 'error'; message: string };
 
-export function SearchResults({ search }: { search: SearchState }) {
+interface SearchResultsProps {
+  search: SearchState;
+  isSaved: (coords: Coords) => boolean;
+  onAdd: (place: Place, weather: Weather, units: Units) => void;
+}
+
+export function SearchResults({ search, isSaved, onAdd }: SearchResultsProps) {
   switch (search.status) {
     case 'idle':
       return <p>Search for a city to see its weather.</p>;
@@ -19,10 +24,11 @@ export function SearchResults({ search }: { search: SearchState }) {
     case 'success':
       return (
         <WeatherCard
-          name={search.city.name}
-          country={search.city.country}
+          place={search.place}
           weather={search.weather}
           units={search.units}
+          saved={isSaved(search.place)}
+          onAdd={() => onAdd(search.place, search.weather, search.units)}
         />
       );
   }

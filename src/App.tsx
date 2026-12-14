@@ -1,8 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { isAbortError, searchCityWeather } from './api/openMeteo';
 import { SearchBar } from './components/SearchBar';
+import { SavedLocations } from './components/SavedLocations';
 import { SearchResults, type SearchState } from './components/SearchResults';
-import type { Units } from './types';
+import {
+  addLocation,
+  createSavedLocation,
+  hasLocation,
+  removeById,
+  updateById,
+} from './state/savedLocations';
+import type { SavedLocation, Units } from './types';
 
 interface SearchRequest {
   query: string;
@@ -13,6 +21,14 @@ interface SearchRequest {
 export function App() {
   const [request, setRequest] = useState<SearchRequest | null>(null);
   const [search, setSearch] = useState<SearchState>({ status: 'idle' });
+  const [items, setItems] = useState<SavedLocation[]>([]);
+
+  // Stable identity: rows list it as an effect dependency.
+  const updateItem = useCallback(
+    (id: string, change: (item: SavedLocation) => SavedLocation) =>
+      setItems((prev) => updateById(prev, id, change)),
+    [],
+  );
 
   function handleSearch(query: string, units: Units) {
     setRequest((prev) => ({ query, units, id: (prev?.id ?? 0) + 1 }));
@@ -30,8 +46,8 @@ export function App() {
     let ignore = false;
 
     searchCityWeather(query, controller.signal)
-      .then(({ city, weather }) => {
-        if (!ignore) setSearch({ status: 'success', city, weather, units });
+      .then(({ place, weather }) => {
+        if (!ignore) setSearch({ status: 'success', place, weather, units });
       })
       .catch((error: unknown) => {
         if (ignore || isAbortError(error)) return;
@@ -54,7 +70,22 @@ export function App() {
       </section>
 
       <section aria-label="Results">
-        <SearchResults search={search} />
+        <SearchResults
+          search={search}
+          isSaved={(coords) => hasLocation(items, coords)}
+          onAdd={(place, weather, chosenUnits) =>
+            setItems((prev) => addLocation(prev, createSavedLocation(place, weather, chosenUnits)))
+          }
+        />
+      </section>
+
+      <section aria-label="Saved locations">
+        <h2>Saved locations</h2>
+        <SavedLocations
+          items={items}
+          onUpdate={updateItem}
+          onRemove={(id) => setItems((prev) => removeById(prev, id))}
+        />
       </section>
     </main>
   );

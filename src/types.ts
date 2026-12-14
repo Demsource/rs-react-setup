@@ -26,3 +26,8 @@ export interface SavedLocation extends Coords {
   status: Status;
   error?: string;
 }
+
+export interface Place extends Coords {
+  name: string;
+  country?: string;
+}

@@ -44,3 +44,27 @@
   - C: inline in `App` for now. Whether to extract a hook is decided in Part 5.
 - **Concepts explained:** Effect cleanup, race conditions, StrictMode running effects twice (two requests in the Network tab, one result shown).
 - **TODO:** Implement it, including loading and error UI. Planned test: mock `fetch` with promises the test controls, search A then B, resolve B before A, and check that only B is shown.
+
+## 2026-12-15 — Part 3 (implementation): Search state, loading and error UI
+
+- **Did:** Search runs through `useEffect` in `App` using the logged Part 3 design. Added `SearchResults` (handles each status), `WeatherCard`, a weather-code lookup (`describeWeatherCode`) and `searchCityWeather`.
+- **Options considered:** Coach asked: separate `loading`/`error`/`result` variables vs one value with a `status` field; whether to set loading in the submit handler or in the effect; how loading and errors are announced to screen readers; what the results area shows before the first search.
+- **Decision & justification:**
+  - One `SearchState` value (`idle | loading | success | error`), each status carrying only the data it needs, so loading and an error at the same time can't be represented.
+  - Loading is set in the submit handler together with the new request, which saves a render and avoids calling setState directly in an effect body (a known warning in React's hooks lint plugin).
+  - Loading text uses `<output>` (built-in `role="status"`, announced politely). The error uses `role="alert"` (announced immediately).
+  - Before any search, the results area says "Search for a city to see its weather."
+- **Concepts explained:** Discriminated unions, live regions (`status` vs `alert`).
+- **TODO:** Explain why `units` is an effect dependency. "Add to saved" does nothing until Part 4. Write the stale-response test (Part 7).
+
+## 2026-12-15 — Part 4: Saved-locations state (useState vs useReducer)
+
+- **Did:** Decided how the saved list is managed. Also answered Part 3 follow-ups: `units` is an effect dependency because the effect reads it when it saves the result (leaving it out would use an old value and trigger an exhaustive-deps warning). Changing the dropdown without submitting does nothing. `GeocodingResult` will be converted into the app's own type at the API boundary, so components never import from `api/guards`.
+- **Options considered:** `useState` with updates computed in each handler vs `useReducer` with named actions. Criteria: how many places change an item's status, whether the lifecycle is visible in one place, testing the update logic without React, fitting `useLocalStorage` in Part 5. Reading: `docs/hooks.md` → Basic Hooks (`useState`) and Advanced Hooks (`useReducer`).
+- **Decision & justification:**
+  - Chose `useState`, because the list itself is simple. Status changes live in pure helpers in `src/state/savedLocations.ts` (`toLoading`, `toSuccess`, `toError`). That gives the "all changes in one place, testable without React" benefit of a reducer without the action boilerplate, and hands `useLocalStorage` a plain value and setter in Part 5. These helpers are what Part 7 tests, in place of the reducer `docs/TASK.md` mentions.
+  - Ids come from `crypto.randomUUID()`, a unique string built into modern browsers (on https and localhost) and Node.
+  - The same city can't be saved twice; duplicates are matched by coordinates, and the search card's button becomes a disabled "Saved".
+  - A new item starts as `'success'` with the weather from the search.
+- **Concepts explained:** Immutable updates, pure state helpers vs reducers.
+- **TODO:** Implement add, remove and refetch.
