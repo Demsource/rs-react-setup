@@ -12,13 +12,13 @@ import {
 
 function setup() {
   const user = userEvent.setup();
-  render(<App />);
+  const { unmount } = render(<App />);
   async function search(city: string) {
     const input = screen.getByLabelText('City');
     await user.clear(input);
     await user.type(input, `${city}{Enter}`);
   }
-  return { user, search };
+  return { user, search, unmount };
 }
 
 describe('search', () => {
@@ -172,10 +172,11 @@ describe('saved locations', () => {
 
   it('restores saved locations after a reload', async () => {
     mockWeatherApi(12);
-    await searchAndSave('Paris');
-    screen.getByRole('list');
+    const { unmount } = await searchAndSave('Paris');
 
-    document.body.innerHTML = '';
+    unmount();
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+
     render(<App />);
     expect(screen.getByRole('list')).toHaveTextContent('Paris, Testland');
   });

@@ -130,3 +130,21 @@
   - C: one pass now, because the code is already built and testing it as a whole checks the parts work together. From here on, add tests with each change.
 - **Concepts explained:** Behavior vs implementation-detail tests, test-controlled promises for async ordering.
 - **TODO:** Write the tests, replace the placeholder smoke test, and reach ≥80% statement coverage with `pnpm coverage`.
+
+## 2026-12-15 — Part 7 (implementation): Tests
+
+- **Did:** 53 tests in 6 files: pure helpers, type guards, `useLocalStorage` (`renderHook`), the search flow (loading, success, units, empty input, not found, network and HTTP errors, stale response), the saved list (add/"Saved", remove, refetch success and failure, restore after reload) and the Error Boundary (fallback, Try again, Reload option). `fetch` is spied on with test-controlled promises. `vitest.setup.ts` restores mocks and clears storage after each test. Coverage: 94% statements, 89% branches, 99% functions, 98% lines.
+- **Options considered:** Implemented the logged Part 7 strategy.
+- **Decision & justification:** As logged in Part 7. Part 1 follow-ups answered by the student:
+  - `UNITS as readonly string[]` is safe because it only widens the type from the tuple of the two unit strings to `readonly string[]`. Every element really is a string, so nothing false is claimed, and `.includes()` needs the wider type to accept a plain string.
+  - The empty-input check in `handleSubmit` is a backup. The disabled button already blocks clicks and Enter, but the check guards against the button changing or the form being submitted from code, so a blank query can never reach `onSearch`.
+- **Concepts explained:** Proving a test can fail (remove the `ignore` check and watch it fail). Tearing down with `unmount` rather than clearing the DOM by hand.
+- **TODO:** Use `unmount` in the reload test.
+
+## 2026-12-15 — Part 8: Deployment host
+
+- **Did:** Chose where to deploy.
+- **Options considered:** GitHub Pages (Actions workflow or the `gh-pages` package, served at `/repo-name/`, so it needs Vite's `base`) vs Netlify or Vercel (connect the repo, set the build command and output folder). Criteria: automatic redeploys, setup cost, sub-path vs root, whether the deployment settings are visible to a reviewer. Reading: Vite's "Deploying a Static Site".
+- **Decision & justification:** Vercel. It recognises a Vite app with no settings and serves it at the root, so there's no base path to configure. Every push redeploys automatically, and each PR gets its own preview link.
+- **Concepts explained:** Base paths for apps served from a sub-path. Matching the host's Node version to `.nvmrc`.
+- **TODO:** Deploy, check the live app, open the PR into `functional-components` with the live link.
