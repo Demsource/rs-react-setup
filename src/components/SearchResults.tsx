@@ -1,11 +1,5 @@
-import type { Coords, Place, Units, Weather } from '../types';
+import type { Coords, Place, SearchState, Units, Weather } from '../types';
 import { WeatherCard } from './WeatherCard';
-
-export type SearchState =
-  | { status: 'idle' }
-  | { status: 'loading' }
-  | { status: 'success'; place: Place; weather: Weather; units: Units }
-  | { status: 'error'; message: string };
 
 interface SearchResultsProps {
   search: SearchState;

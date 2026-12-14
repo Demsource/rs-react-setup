@@ -1,5 +1,6 @@
 import { isRecord } from '../api/guards';
 import {
+  isStatus,
   isUnits,
   type Coords,
   type Place,
@@ -57,8 +58,6 @@ export function toError(item: SavedLocation, message: string): SavedLocation {
   return { ...item, status: 'error', error: message };
 }
 
-const STATUSES: readonly string[] = ['idle', 'loading', 'success', 'error'];
-
 function isWeather(value: unknown): value is Weather {
   return (
     isRecord(value) &&
@@ -78,7 +77,7 @@ function isSavedLocation(value: unknown): value is SavedLocation {
     typeof value.units === 'string' &&
     isUnits(value.units) &&
     typeof value.status === 'string' &&
-    STATUSES.includes(value.status) &&
+    isStatus(value.status) &&
     (value.weather === undefined || isWeather(value.weather)) &&
     (value.error === undefined || typeof value.error === 'string')
   );

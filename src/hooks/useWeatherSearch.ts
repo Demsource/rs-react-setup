@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { isAbortError, searchCityWeather } from '../api/openMeteo';
-import type { SearchState } from '../components/SearchResults';
-import type { Units } from '../types';
+import type { SearchState, Units } from '../types';
 
 interface SearchRequest {
   query: string;
