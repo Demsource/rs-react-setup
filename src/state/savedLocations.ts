@@ -1,7 +1,12 @@
-import type { Coords, Place, SavedLocation, Units, Weather } from '../types';
-
-// Pure helpers: every change to the saved list goes through here, so the
-// idle → loading → success/error transitions live in one file and can be tested without React.
+import { isRecord } from '../api/guards';
+import {
+  isUnits,
+  type Coords,
+  type Place,
+  type SavedLocation,
+  type Units,
+  type Weather,
+} from '../types';
 
 export function createSavedLocation(place: Place, weather: Weather, units: Units): SavedLocation {
   return {
@@ -50,4 +55,35 @@ export function toSuccess(
 
 export function toError(item: SavedLocation, message: string): SavedLocation {
   return { ...item, status: 'error', error: message };
+}
+
+const STATUSES: readonly string[] = ['idle', 'loading', 'success', 'error'];
+
+function isWeather(value: unknown): value is Weather {
+  return (
+    isRecord(value) &&
+    typeof value.tempC === 'number' &&
+    typeof value.code === 'number' &&
+    typeof value.fetchedAt === 'number'
+  );
+}
+
+function isSavedLocation(value: unknown): value is SavedLocation {
+  return (
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    typeof value.name === 'string' &&
+    typeof value.latitude === 'number' &&
+    typeof value.longitude === 'number' &&
+    typeof value.units === 'string' &&
+    isUnits(value.units) &&
+    typeof value.status === 'string' &&
+    STATUSES.includes(value.status) &&
+    (value.weather === undefined || isWeather(value.weather)) &&
+    (value.error === undefined || typeof value.error === 'string')
+  );
+}
+
+export function isSavedLocationArray(value: unknown): value is SavedLocation[] {
+  return Array.isArray(value) && value.every((item) => isSavedLocation(item));
 }

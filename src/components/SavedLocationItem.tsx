@@ -3,6 +3,7 @@ import { fetchWeather, isAbortError } from '../api/openMeteo';
 import { toError, toLoading, toSuccess } from '../state/savedLocations';
 import type { SavedLocation } from '../types';
 import { formatTemperature } from '../utils/temperature';
+import { formatTime } from '../utils/time';
 import { describeWeatherCode } from '../utils/weatherCodes';
 
 export type UpdateItem = (id: string, change: (item: SavedLocation) => SavedLocation) => void;
@@ -16,7 +17,6 @@ interface SavedLocationItemProps {
 export function SavedLocationItem({ item, onUpdate, onRemove }: SavedLocationItemProps) {
   const { id, status, latitude, longitude } = item;
 
-  // Refetch: clicking the button sets status to 'loading'; this effect does the fetch.
   useEffect(() => {
     if (status !== 'loading') return;
     const controller = new AbortController();
@@ -44,7 +44,7 @@ export function SavedLocationItem({ item, onUpdate, onRemove }: SavedLocationIte
       {item.weather && (
         <p>
           {formatTemperature(item.weather.tempC, item.units)} ·{' '}
-          {describeWeatherCode(item.weather.code)}
+          {describeWeatherCode(item.weather.code)} · Updated {formatTime(item.weather.fetchedAt)}
         </p>
       )}
       {status === 'loading' && <output>Updating…</output>}

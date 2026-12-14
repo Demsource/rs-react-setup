@@ -13,7 +13,7 @@ export interface ForecastResponse {
   current: { temperature_2m: number; weather_code: number };
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 

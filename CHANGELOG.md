@@ -68,3 +68,26 @@
   - A new item starts as `'success'` with the weather from the search.
 - **Concepts explained:** Immutable updates, pure state helpers vs reducers.
 - **TODO:** Implement add, remove and refetch.
+
+## 2026-12-15 — Part 4 (implementation): Add, remove, per-item refetch
+
+- **Did:** Added `SavedLocations` and `SavedLocationItem`, the pure helpers in `src/state/savedLocations.ts`, the `Place` type at the API boundary, and a "Saved" state on the search card.
+- **Options considered:** Coach asked where the refetch effect lives (in `App`, as planned in Part 0, or in the row) and what triggers it (a request id or the item's status). Also: whether a failed row keeps its old weather, and what happens on reload while an item is loading.
+- **Decision & justification:**
+  - The refetch effect sits in the row because its lifetime matches the row, so removing the row cancels its request automatically. This changes the Part 0 plan, where `App` started refetches.
+  - It's triggered by `status === 'loading'` because the item's status is already the source of truth, and the disabled Refetch button means no request id is needed to tell clicks apart.
+  - A failed row keeps its last weather, since the last known data is more useful than nothing. It will show "Updated HH:MM" from `fetchedAt` so the user can tell how old the data is.
+  - Reloading while an item is `'loading'` needs no special handling, because the row's effect runs when the row appears and fetches again.
+- **Concepts explained:** Effect lifetime tied to a component, stable callbacks with `useCallback`.
+- **TODO:** Add "Updated HH:MM". Fix the lint warning about `App`'s length (handled in Part 5).
+
+## 2026-12-15 — Part 5: Custom hook boundary (useLocalStorage, useWeatherSearch)
+
+- **Did:** Decided what gets extracted into hooks.
+- **Options considered:** A) a generic vs a `SavedLocation`-specific `useLocalStorage`. B) trusting `JSON.parse` vs validating with a type guard. C) extracting the search effect and/or the row refetch vs keeping them inline. Criteria: reuse, testing with `renderHook`, broken/outdated/empty stored data, readability of `App`. Reading: `docs/hooks.md` → Custom Hooks.
+- **Decision & justification:**
+  - A: generic `useLocalStorage<T>(key, initial, isValid)`, so it can be reused for any value. The `SavedLocation` knowledge comes in through the `isValid` guard.
+  - B: validate with a type guard such as `isSavedLocationArray`. Broken, outdated or empty data falls back to `initial`, and `JSON.parse` errors and storage write errors are caught.
+  - C: move the search effect into `useWeatherSearch`, so `App` reads as layout and the lint warning goes away. The row refetch stays inline, because it's small and already lives in one place.
+- **Concepts explained:** Custom hooks as reusable stateful logic, validating data at trust boundaries.
+- **TODO:** Implement both hooks.
