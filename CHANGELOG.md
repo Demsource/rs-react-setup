@@ -91,3 +91,23 @@
   - C: move the search effect into `useWeatherSearch`, so `App` reads as layout and the lint warning goes away. The row refetch stays inline, because it's small and already lives in one place.
 - **Concepts explained:** Custom hooks as reusable stateful logic, validating data at trust boundaries.
 - **TODO:** Implement both hooks.
+
+## 2026-12-15 — Part 5 (implementation): useLocalStorage, useWeatherSearch
+
+- **Did:** Added generic `useLocalStorage<T>(key, initial, isValid)` (lazy read and validation, write on change, errors caught), `isSavedLocationArray`, and `useWeatherSearch` (the search effect moved out of `App`). Added "Updated HH:MM" on saved rows. Fixed the lint warning about `App`'s length.
+- **Options considered:** Implemented the logged Part 5 decision. Coach asked how often storage is read, and pointed out that `STATUSES` repeats the `Status` type and that `useWeatherSearch` imports `SearchState` from a component file.
+- **Decision & justification:** Used a lazy `useState` initializer, so storage is read and validated only on the first render.
+- **Concepts explained:** Lazy state initialization, keeping hooks independent of component files.
+- **TODO:** Run `pnpm format:fix` (empty `catch`). Decide whether a failed save should be silent, and add a comment either way. Derive `Status` from one array, as `Units` is. Move `SearchState` out of the component file.
+
+## 2026-12-15 — Part 6: Error Boundary design
+
+- **Did:** Designed the Error Boundary.
+- **Options considered:** A) placement: whole app, sections, or both. B) recovery: reset the boundary, reload the page, or both. C) what's logged vs shown. D) how the test button throws during render. Criteria: one crashing section leaving search working, an error repeating after recovery, user message vs developer log, testability. Reading: `docs/README.md` → React Error Boundary.
+- **Decision & justification:**
+  - A: both. An outer boundary around the whole `App` is the last resort. Inner boundaries around the results area and the saved list mean one crashing section leaves search working.
+  - B: a friendly message plus "Try again", which resets the boundary and renders its children fresh. The outer fallback also offers "Reload page", in case the same error keeps happening.
+  - C: `console.error(error, info.componentStack)` in `componentDidCatch`. The user only sees the friendly text. Tests mock `console.error` so their output stays clean.
+  - D: a `CrashTest` component inside the results boundary. Its `onClick` only sets `shouldThrow`, and the component throws while rendering on the next render. After "Try again" it mounts fresh with `shouldThrow` false, so it doesn't crash straight away.
+- **Concepts explained:** Boundaries catch render errors only (not errors in event handlers or async code). React also logs caught errors itself in development.
+- **TODO:** Implement it. Planned test: click the crash button, check that the fallback (`role="alert"`) appears, click "Try again", and check that the normal UI is back.

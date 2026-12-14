@@ -21,7 +21,9 @@ export function useLocalStorage<T>(
   useEffect(() => {
     try {
       localStorage.setItem(key, JSON.stringify(value));
-    } catch {}
+    } catch {
+      // Storage full or disabled (e.g. private mode): keep working in memory, console stays clean.
+    }
   }, [key, value]);
 
   return [value, setValue] as const;

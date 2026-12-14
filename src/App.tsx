@@ -1,4 +1,6 @@
 import { useCallback } from 'react';
+import { CrashTest } from './components/CrashTest';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { SearchBar } from './components/SearchBar';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { useWeatherSearch } from './hooks/useWeatherSearch';
@@ -35,22 +37,29 @@ export function App() {
       </section>
 
       <section aria-label="Results">
-        <SearchResults
-          search={search}
-          isSaved={(coords) => hasLocation(items, coords)}
-          onAdd={(place, weather, chosenUnits) =>
-            setItems((prev) => addLocation(prev, createSavedLocation(place, weather, chosenUnits)))
-          }
-        />
+        <ErrorBoundary title="The results could not be shown.">
+          <SearchResults
+            search={search}
+            isSaved={(coords) => hasLocation(items, coords)}
+            onAdd={(place, weather, chosenUnits) =>
+              setItems((prev) =>
+                addLocation(prev, createSavedLocation(place, weather, chosenUnits)),
+              )
+            }
+          />
+          <CrashTest />
+        </ErrorBoundary>
       </section>
 
       <section aria-label="Saved locations">
         <h2>Saved locations</h2>
-        <SavedLocations
-          items={items}
-          onUpdate={updateItem}
-          onRemove={(id) => setItems((prev) => removeById(prev, id))}
-        />
+        <ErrorBoundary title="The saved locations could not be shown.">
+          <SavedLocations
+            items={items}
+            onUpdate={updateItem}
+            onRemove={(id) => setItems((prev) => removeById(prev, id))}
+          />
+        </ErrorBoundary>
       </section>
     </main>
   );

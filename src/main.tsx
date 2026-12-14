@@ -15,6 +15,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
+import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 
 const rootElement = document.querySelector('#root');
 if (!rootElement) {
@@ -23,6 +24,8 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary title="The app crashed. Please try again." showReload>
+      <App />
+    </ErrorBoundary>
   </StrictMode>,
 );
