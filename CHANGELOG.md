@@ -111,3 +111,22 @@
   - D: a `CrashTest` component inside the results boundary. Its `onClick` only sets `shouldThrow`, and the component throws while rendering on the next render. After "Try again" it mounts fresh with `shouldThrow` false, so it doesn't crash straight away.
 - **Concepts explained:** Boundaries catch render errors only (not errors in event handlers or async code). React also logs caught errors itself in development.
 - **TODO:** Implement it. Planned test: click the crash button, check that the fallback (`role="alert"`) appears, click "Try again", and check that the normal UI is back.
+
+## 2026-12-15 — Part 6 (implementation): Error Boundary and crash test
+
+- **Did:** Added the `ErrorBoundary` class (`getDerivedStateFromError`, `componentDidCatch` logging, `reset`) and `CrashTest`, which throws during render. Wrapped `App` in an outer boundary in `main.tsx` (with "Reload page"), and the results area and saved list in inner boundaries. Part 5 leftovers done: formatting fixed, the empty `catch` now has a comment (storage full or disabled, so the app keeps working in memory and the console stays clean), `Status` is derived from `STATUSES`, and `SearchState` moved to `types.ts`.
+- **Options considered:** Coach asked whether to write one boundary class configured by props or separate classes for the outer and inner boundaries.
+- **Decision & justification:** One class, because all three boundaries do the same job (catch, log, show a fallback, reset). Only the message text and the Reload button differ, and props cover that, while two classes would duplicate the error-handling logic.
+- **Concepts explained:** An inner "Try again" re-renders with the same state, so an error caused by data can happen again, which is why the outer fallback offers a reload. Search errors and fallbacks share `role="alert"`, so tests should find a fallback by its text.
+- **TODO:** Test the boundary (Part 7).
+
+## 2026-12-15 — Part 7: Test strategy
+
+- **Did:** Chose the test strategy.
+- **Options considered:** A) what deserves a test: helpers, hooks, components, and what to leave out. B) network mocking: spying on `fetch`, `vi.mock` of `api/openMeteo`, or MSW. C) one pass now vs tests added part by part. Criteria: tests surviving renames, controlling the order responses arrive in, coverage of `api/`, reaching ≥80% statements without trivial tests. Reading: `docs/README.md` → Vitest and React Testing Library (Guiding Principles, query priority).
+- **Decision & justification:**
+  - A: test behavior the user sees: the search flow with its loading and error states, add/remove/refetch, the boundary fallback and recovery, and `useLocalStorage` with `renderHook`. Also test the pure helpers and type guards directly, because they're cheap and hold the logic. Don't test internals such as state shape, `useCallback`, or how a component is split up, so renames don't break tests.
+  - B: `vi.spyOn(globalThis, 'fetch')` with promises the test controls, so the test decides the order responses arrive in (for the stale-response test) and the real `api/` code runs and counts toward coverage. Mocking `api/openMeteo` with `vi.mock` would skip that code, and MSW is more setup than this project needs.
+  - C: one pass now, because the code is already built and testing it as a whole checks the parts work together. From here on, add tests with each change.
+- **Concepts explained:** Behavior vs implementation-detail tests, test-controlled promises for async ordering.
+- **TODO:** Write the tests, replace the placeholder smoke test, and reach ≥80% statement coverage with `pnpm coverage`.
