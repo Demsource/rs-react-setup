@@ -3,16 +3,17 @@ import { useNavigate } from 'react-router';
 import { catalogPath } from '../utils/catalogPath.ts';
 
 interface SearchBarProps {
+  page: number;
   search: string;
 }
 
-export function SearchBar({ search }: SearchBarProps) {
+export function SearchBar({ page, search }: SearchBarProps) {
   const navigate = useNavigate();
   const [value, setValue] = useState(search);
-  const [syncedSearch, setSyncedSearch] = useState(search);
+  const [synced, setSynced] = useState({ page, search });
 
-  if (search !== syncedSearch) {
-    setSyncedSearch(search);
+  if (page !== synced.page || search !== synced.search) {
+    setSynced({ page, search });
     setValue(search);
   }
 

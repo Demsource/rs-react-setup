@@ -7,7 +7,7 @@ interface CharacterCardProps {
 export function CharacterCard({ character }: CharacterCardProps) {
   return (
     <article>
-      <img src={character.image} alt="" width={150} height={150} />
+      <img loading="lazy" src={character.image} alt="" width={150} height={150} />
       <h2>{character.name}</h2>
       <p>
         {character.status} · {character.species}

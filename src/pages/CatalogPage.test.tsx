@@ -148,7 +148,9 @@ describe('catalog search', () => {
     expect(await screen.findByText('Page 1 of 3')).toBeInTheDocument();
     expect(router.state.location).toMatchObject({ pathname: '/1', search: '' });
   });
+});
 
+describe('search input', () => {
   it('restores the input when going back to an earlier search', async () => {
     respondWithRequestedPage();
     const router = renderAt('/1?search=rick');
@@ -162,6 +164,18 @@ describe('catalog search', () => {
 
     await waitFor(() => expect(input).toHaveValue('rick'));
     expect(router.state.location.search).toBe('?search=rick');
+  });
+
+  it('drops an unsubmitted draft when the page changes', async () => {
+    respondWithRequestedPage();
+    renderAt('/1?search=rick');
+
+    const input = await screen.findByLabelText('Search by name');
+    await userEvent.type(input, ' draft');
+    await userEvent.click(screen.getByRole('link', { name: 'Next' }));
+
+    expect(await screen.findByText('Page 2 of 3')).toBeInTheDocument();
+    expect(input).toHaveValue('rick');
   });
 
   it('keeps the search bar when there are no results', async () => {

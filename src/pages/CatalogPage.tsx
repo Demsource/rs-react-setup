@@ -10,7 +10,7 @@ export function CatalogPage() {
   return (
     <>
       <h1>Character Catalog</h1>
-      <SearchBar search={search} />
+      <SearchBar page={page} search={search} />
       {characters.length === 0 ? (
         <p>No results for “{search}”.</p>
       ) : (
