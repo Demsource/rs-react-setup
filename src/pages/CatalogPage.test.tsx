@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { routes } from '../router.tsx';
@@ -120,5 +120,54 @@ describe('catalog states', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
 
     expect(await screen.findByRole('heading', { name: 'Character of page 1' })).toBeInTheDocument();
+  });
+});
+
+describe('catalog search', () => {
+  it('searches from page 3 and lands on page 1', async () => {
+    respondWithRequestedPage();
+    const router = renderAt('/3');
+
+    await userEvent.type(await screen.findByLabelText('Search by name'), ' rick & morty ');
+    await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+    expect(await screen.findByText('Page 1 of 3')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/1');
+    expect(new URLSearchParams(router.state.location.search).get('search')).toBe('rick & morty');
+  });
+
+  it('goes to plain /1 when the search is cleared', async () => {
+    respondWithRequestedPage();
+    const router = renderAt('/2?search=rick');
+
+    const input = await screen.findByLabelText('Search by name');
+    expect(input).toHaveValue('rick');
+    await userEvent.clear(input);
+    await userEvent.type(input, '{Enter}');
+
+    expect(await screen.findByText('Page 1 of 3')).toBeInTheDocument();
+    expect(router.state.location).toMatchObject({ pathname: '/1', search: '' });
+  });
+
+  it('restores the input when going back to an earlier search', async () => {
+    respondWithRequestedPage();
+    const router = renderAt('/1?search=rick');
+
+    const input = await screen.findByLabelText('Search by name');
+    await userEvent.clear(input);
+    await userEvent.type(input, 'morty{Enter}');
+    await waitFor(() => expect(router.state.location.search).toBe('?search=morty'));
+
+    await act(() => router.navigate(-1));
+
+    await waitFor(() => expect(input).toHaveValue('rick'));
+    expect(router.state.location.search).toBe('?search=rick');
+  });
+
+  it('keeps the search bar when there are no results', async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 404 }));
+    renderAt('/1?search=zzz');
+
+    expect(await screen.findByLabelText('Search by name')).toHaveValue('zzz');
   });
 });

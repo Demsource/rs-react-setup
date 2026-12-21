@@ -1,6 +1,7 @@
 import { useLoaderData } from 'react-router';
 import { CharacterList } from '../components/CharacterList.tsx';
 import { Pagination } from '../components/Pagination.tsx';
+import { SearchBar } from '../components/SearchBar.tsx';
 import type { catalogLoader } from './catalogLoader.ts';
 
 export function CatalogPage() {
@@ -9,6 +10,7 @@ export function CatalogPage() {
   return (
     <>
       <h1>Character Catalog</h1>
+      <SearchBar search={search} />
       {characters.length === 0 ? (
         <p>No results for “{search}”.</p>
       ) : (

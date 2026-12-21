@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { catalogPath } from '../utils/catalogPath.ts';
 
 interface PaginationProps {
   page: number;
@@ -7,15 +8,13 @@ interface PaginationProps {
 }
 
 export function Pagination({ page, pages, search }: PaginationProps) {
-  const query = search ? `?${new URLSearchParams({ search })}` : '';
-
   return (
     <nav aria-label="Pagination">
-      {page > 1 && <Link to={`/${page - 1}${query}`}>Previous</Link>}{' '}
+      {page > 1 && <Link to={catalogPath(page - 1, search)}>Previous</Link>}{' '}
       <span>
         Page {page} of {pages}
       </span>{' '}
-      {page < pages && <Link to={`/${page + 1}${query}`}>Next</Link>}
+      {page < pages && <Link to={catalogPath(page + 1, search)}>Next</Link>}
     </nav>
   );
 }
