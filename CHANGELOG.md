@@ -47,3 +47,11 @@
 - **Decision & justification:** Vitest stubs: "the app has only two GET endpoints behind one small client, so stubbing fetch covers success, errors and slow responses without another dependency." Accepted cost: tests are tied to `fetch`. Unit vs E2E: "Unit tests cover the logic and the states that are hard to trigger, such as URL building, bad ids, errors and loading; Playwright covers the main user journeys in a real browser, including reload, Back and scroll, which jsdom can't fully reproduce."
 - **Concepts explained:** Student explained why the list isn't refetched when a detail opens, and why `character.catch(() => {})` prevents an unhandled rejection without hiding the error.
 - **TODO:** Choose E2E scope and structure.
+
+## 2026-12-21 — E2E scope and structure
+
+- **Did:** Chose what the Playwright specs cover and how they're organized, then wrote them: 8 E2E tests with a shared API stub (step 19).
+- **Options considered:** Required journeys only vs extras; page objects vs inline locators; live API vs `page.route` stubs. Criteria: repetition, readability, cost of UI changes, realism vs reliability. Reading: Playwright docs, Best Practices, Page object models, Mock APIs.
+- **Decision & justification:** Journeys: "The four required ones, plus opening `/2/5?search=rick` directly and reloading it, and Back after a search, because those show that the URL really drives the screen." Structure: "Inline role-based locators plus one small shared helper for the API stub, because each spec stays readable on its own and a few short specs don't repeat enough to need page objects." Network: "Stubbed with `page.route`, because the live API's 429s would make tests fail at random; the cost is that we won't notice if the real API changes."
+- **Concepts explained:** Student explained when page objects start to pay off, and why stubbing a third-party server still leaves a meaningful E2E test.
+- **TODO:** Deploy; open the PR.
