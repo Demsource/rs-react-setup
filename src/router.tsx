@@ -1,7 +1,11 @@
-import { createBrowserRouter, type RouteObject } from 'react-router';
+import { createBrowserRouter, replace, type RouteObject } from 'react-router';
 import { RootError } from './components/RootError.tsx';
 import { RootLayout } from './components/RootLayout.tsx';
 import { AboutPage } from './pages/AboutPage.tsx';
+import { CatalogError } from './pages/CatalogError.tsx';
+import { CatalogFallback } from './pages/CatalogFallback.tsx';
+import { catalogLoader } from './pages/catalogLoader.ts';
+import { CatalogPage } from './pages/CatalogPage.tsx';
 import { NotFoundPage } from './pages/NotFoundPage.tsx';
 
 export const routes: RouteObject[] = [
@@ -10,7 +14,14 @@ export const routes: RouteObject[] = [
     element: <RootLayout />,
     errorElement: <RootError />,
     children: [
-      { index: true, element: <h1>Character Catalog</h1> },
+      { index: true, loader: () => replace('/1'), HydrateFallback: CatalogFallback },
+      {
+        path: ':page',
+        loader: catalogLoader,
+        element: <CatalogPage />,
+        errorElement: <CatalogError />,
+        HydrateFallback: CatalogFallback,
+      },
       { path: 'about', element: <AboutPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],

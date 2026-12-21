@@ -10,7 +10,7 @@ export function RootError() {
     <main>
       <h1>Something went wrong</h1>
       <p role="alert">{message}</p>
-      <Link to="/">Back to the catalog</Link>
+      <Link to="/1">Back to the catalog</Link>
     </main>
   );
 }

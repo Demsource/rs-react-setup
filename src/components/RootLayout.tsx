@@ -1,16 +1,26 @@
-import { NavLink, Outlet } from 'react-router';
+import { Link, NavLink, Outlet, useMatch, useNavigation } from 'react-router';
+import { parsePage } from '../utils/parsePage.ts';
 
 export function RootLayout() {
+  const navigation = useNavigation();
+  const match = useMatch('/:page/:id?');
+  const isCatalog = parsePage(match?.params.page) !== null;
+
   return (
     <>
       <header>
         <nav aria-label="Main">
-          <NavLink to="/" end>
+          <Link
+            to="/1"
+            className={isCatalog ? 'active' : undefined}
+            aria-current={isCatalog ? 'page' : undefined}
+          >
             Catalog
-          </NavLink>{' '}
+          </Link>{' '}
           <NavLink to="/about">About</NavLink>
         </nav>
       </header>
+      <output>{navigation.state === 'loading' && 'Loading…'}</output>
       <main>
         <Outlet />
       </main>

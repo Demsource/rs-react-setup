@@ -23,3 +23,11 @@
 - **Decision & justification:** Follows the logged choices of React Router and data mode.
 - **Concepts explained:** Student explained `Link`/`NavLink` vs `<a>`, why `NavLink` to `/` only matches exactly, and why `RootError` replaces the layout. Coach pointed out that `statusText` can be empty.
 - **TODO:** Handle empty `statusText`; keep the Catalog link active on list pages (step 10).
+
+## 2026-12-21 — URL schema
+
+- **Did:** Built the typed API client (`ApiError`, abort signal, tests) and fixed the empty `statusText`. Chose the URL schema.
+- **Options considered:** Path segments (`/2/5?search=rick`), query params (`/?page=2&details=5&search=rick`), mixed (`/character/5?page=2&search=rick`). Criteria: fit with `Outlet`, what links must keep, route clashes, bad values, readability. Reading: `docs/router.md` → URL values, `useParams`, `useSearchParams`.
+- **Decision & justification:** `/:page/:id` with `?search=`: "I chose path segments because the detail is a nested route that opens beside the list through an Outlet, and the page and selected item are always in the URL, so links, reloads and the Back button restore the same screen. Search stays in the query string because it's an optional filter."
+- **Concepts explained:** Student explained that `as` is a promise to TypeScript, not a runtime check, and accepted that trade-off for this app.
+- **TODO:** Validate `page` and `id` in loaders; keep the Catalog link active on list pages; choose how to show detail loading.

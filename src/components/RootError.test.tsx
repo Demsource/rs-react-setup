@@ -28,7 +28,7 @@ describe('RootError', () => {
     render(<RouterProvider router={router} />);
 
     expect(screen.getByRole('alert')).toHaveTextContent('An unexpected error occurred.');
-    expect(screen.getByRole('link', { name: 'Back to the catalog' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'Back to the catalog' })).toHaveAttribute('href', '/1');
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
   });
 
