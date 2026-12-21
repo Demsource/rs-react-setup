@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet, useMatch, useNavigation } from 'react-router';
+import { Link, NavLink, Outlet, ScrollRestoration, useMatch, useNavigation } from 'react-router';
 import { parsePage } from '../utils/parsePage.ts';
 
 export function RootLayout() {
@@ -24,6 +24,7 @@ export function RootLayout() {
       <main>
         <Outlet />
       </main>
+      <ScrollRestoration />
     </>
   );
 }
