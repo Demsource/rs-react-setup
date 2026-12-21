@@ -32,19 +32,22 @@ describe('RootError', () => {
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
   });
 
-  it('shows the status of a thrown response', async () => {
+  it.each([
+    ['Service Unavailable', '503 Service Unavailable'],
+    ['', '503 Request failed'],
+  ])('shows the status of a thrown response with statusText "%s"', async (statusText, expected) => {
     const router = createMemoryRouter([
       {
         path: '/',
         element: <RootLayout />,
         errorElement: <RootError />,
         loader: () => {
-          throw new Response(null, { status: 503, statusText: 'Service Unavailable' });
+          throw new Response(null, { status: 503, statusText });
         },
       },
     ]);
     render(<RouterProvider router={router} />);
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('503 Service Unavailable');
+    expect(await screen.findByRole('alert')).toHaveTextContent(expected);
   });
 });
