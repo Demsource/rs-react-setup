@@ -1,1 +1,17 @@
 # Decision log — Character Catalog (Task 2)
+
+## 2026-12-21 — Router choice
+
+- **Did:** Sketched routes, data layer, error handling and URL behavior. No code yet.
+- **Options considered:** React Router vs TanStack Router. Criteria: nested layouts, params/search params, data-loading model, learning cost, fit with later state/query libraries. Reading: `docs/router.md`, TanStack Router docs.
+- **Decision & justification:** React Router: "its nested routes, Outlet and data-mode loaders cover everything this app needs, the course materials teach it, and I'm already familiar with it."
+- **Concepts explained:** Student explained that in data mode the old page and URL stay visible until the loader finishes, so a pending indicator is needed. Coach pointed to `HydrateFallback` for the first load; student explained that two loading states are needed: `HydrateFallback` for the first load and `useNavigation()` for every navigation after it.
+- **TODO:** Choose data vs declarative mode; choose URL schema; decide how to show detail loading.
+
+## 2026-12-21 — React Router mode
+
+- **Did:** Chose the router mode. No code yet.
+- **Options considered:** Data mode (loaders/actions) vs declarative mode (component-driven fetching). Criteria: where fetching, loading and errors live, and how each is tested. Reading: `docs/router.md` → Getting Started, data-router links.
+- **Decision & justification:** Data mode: "the URL decides what this app fetches, so loaders keep fetching and errors in the routes instead of repeating useEffect, loading and error state in each component."
+- **Concepts explained:** None new this step.
+- **TODO:** Choose URL schema before building the list; decide how to test loaders (step 15).
