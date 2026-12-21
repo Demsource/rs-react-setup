@@ -62,3 +62,17 @@ describe('fetchCharacter', () => {
     expect(error).toMatchObject({ status });
   });
 });
+
+describe('abort signal', () => {
+  it.each([
+    ['fetchCharacters', (signal: AbortSignal) => fetchCharacters(1, '', signal)],
+    ['fetchCharacter', (signal: AbortSignal) => fetchCharacter(5, signal)],
+  ])('%s passes the signal to fetch', async (_name, callFetcher) => {
+    fetchMock.mockResolvedValue(Response.json({}));
+    const { signal } = new AbortController();
+
+    await callFetcher(signal);
+
+    expect(fetchMock.mock.calls[0]?.[1]?.signal).toBe(signal);
+  });
+});

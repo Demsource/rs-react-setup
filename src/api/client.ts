@@ -12,8 +12,8 @@ export class ApiError extends Error {
   }
 }
 
-async function request(url: string): Promise<unknown> {
-  const response = await fetch(url);
+async function request(url: string, signal?: AbortSignal): Promise<unknown> {
+  const response = await fetch(url, { signal });
   if (!response.ok) {
     throw new ApiError(response.status);
   }
@@ -23,15 +23,16 @@ async function request(url: string): Promise<unknown> {
 export async function fetchCharacters(
   page: number,
   search: string,
+  signal?: AbortSignal,
 ): Promise<CharacterListResponse> {
   const params = new URLSearchParams({ page: String(page) });
   const name = search.trim();
   if (name) {
     params.set('name', name);
   }
-  return (await request(`${BASE_URL}?${params}`)) as CharacterListResponse;
+  return (await request(`${BASE_URL}?${params}`, signal)) as CharacterListResponse;
 }
 
-export async function fetchCharacter(id: number): Promise<Character> {
-  return (await request(`${BASE_URL}/${id}`)) as Character;
+export async function fetchCharacter(id: number, signal?: AbortSignal): Promise<Character> {
+  return (await request(`${BASE_URL}/${id}`, signal)) as Character;
 }
