@@ -31,3 +31,11 @@
 - **Decision & justification:** `/:page/:id` with `?search=`: "I chose path segments because the detail is a nested route that opens beside the list through an Outlet, and the page and selected item are always in the URL, so links, reloads and the Back button restore the same screen. Search stays in the query string because it's an optional filter."
 - **Concepts explained:** Student explained that `as` is a promise to TypeScript, not a runtime check, and accepted that trade-off for this app.
 - **TODO:** Validate `page` and `id` in loaders; keep the Catalog link active on list pages; choose how to show detail loading.
+
+## 2026-12-21 — Detail loading state
+
+- **Did:** Built the list with pagination, search synced to the URL, loading/empty/error states and scroll restoration (steps 11–12). Chose how the detail shows loading.
+- **Options considered:** `useNavigation()` (loader waits) vs `<Suspense>` + `<Await>` (loader returns a promise). Criteria: what the user sees on click and on a direct link, where "not found" is handled, testability. Reading: React Router docs, Pending UI and Streaming with Suspense.
+- **Decision & justification:** `<Suspense>` + `<Await>`: "the panel opens and the URL changes as soon as you click a card, and a slow character loads inside its own panel without holding up the list."
+- **Concepts explained:** Student explained why the URL is the source of truth for search, why they chose `useNavigate()` over `<Form>`, and why `<Suspense>` needs `key={id}`. Coach found that the live API rate-limits (429) quick searches.
+- **TODO:** Validate `id` in the detail loader; stub the API in tests to avoid 429s.
