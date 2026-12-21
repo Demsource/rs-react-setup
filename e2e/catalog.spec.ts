@@ -57,6 +57,11 @@ test('searches from page 1, shows no results and clears', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Morty 2', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: /^Rick/u })).toHaveCount(0);
 
+  await page.getByRole('link', { name: 'Next' }).click();
+
+  await expect(page).toHaveURL('/2?search=morty');
+  await expect(page.getByText('Page 2 of 2')).toBeVisible();
+
   await input.fill('nobody');
   await input.press('Enter');
 
