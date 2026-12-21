@@ -39,3 +39,11 @@
 - **Decision & justification:** `<Suspense>` + `<Await>`: "the panel opens and the URL changes as soon as you click a card, and a slow character loads inside its own panel without holding up the list."
 - **Concepts explained:** Student explained why the URL is the source of truth for search, why they chose `useNavigate()` over `<Form>`, and why `<Suspense>` needs `key={id}`. Coach found that the live API rate-limits (429) quick searches.
 - **TODO:** Validate `id` in the detail loader; stub the API in tests to avoid 429s.
+
+## 2026-12-21 — Unit test strategy
+
+- **Did:** Built the detail panel with loading, error and close states, plus a bottom sheet on small screens (steps 13–14). 38 unit tests, 100% coverage (steps 16–17). The tests were started before this decision was logged, because the coach asked for it late.
+- **Options considered:** Stubbing `fetch` with Vitest vs MSW. Criteria: setup, coupling to `fetch`, faking errors and slow responses, reuse in E2E. Reading: Vitest (Mocking requests), RTL intro.
+- **Decision & justification:** Vitest stubs: "the app has only two GET endpoints behind one small client, so stubbing fetch covers success, errors and slow responses without another dependency." Accepted cost: tests are tied to `fetch`. Unit vs E2E: "Unit tests cover the logic and the states that are hard to trigger, such as URL building, bad ids, errors and loading; Playwright covers the main user journeys in a real browser, including reload, Back and scroll, which jsdom can't fully reproduce."
+- **Concepts explained:** Student explained why the list isn't refetched when a detail opens, and why `character.catch(() => {})` prevents an unhandled rejection without hiding the error.
+- **TODO:** Choose E2E scope and structure.
