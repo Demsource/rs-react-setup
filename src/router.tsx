@@ -6,6 +6,9 @@ import { CatalogError } from './pages/CatalogError.tsx';
 import { CatalogFallback } from './pages/CatalogFallback.tsx';
 import { catalogLoader } from './pages/catalogLoader.ts';
 import { CatalogPage } from './pages/CatalogPage.tsx';
+import { DetailError } from './pages/DetailError.tsx';
+import { detailLoader } from './pages/detailLoader.ts';
+import { DetailPanel } from './pages/DetailPanel.tsx';
 import { NotFoundPage } from './pages/NotFoundPage.tsx';
 
 export const routes: RouteObject[] = [
@@ -21,6 +24,14 @@ export const routes: RouteObject[] = [
         element: <CatalogPage />,
         errorElement: <CatalogError />,
         HydrateFallback: CatalogFallback,
+        children: [
+          {
+            path: ':id',
+            loader: detailLoader,
+            element: <DetailPanel />,
+            errorElement: <DetailError />,
+          },
+        ],
       },
       { path: 'about', element: <AboutPage /> },
       { path: '*', element: <NotFoundPage /> },

@@ -1,10 +1,10 @@
 import { Link, NavLink, Outlet, ScrollRestoration, useMatch, useNavigation } from 'react-router';
-import { parsePage } from '../utils/parsePage.ts';
+import { parsePositiveInt } from '../utils/parsePositiveInt.ts';
 
 export function RootLayout() {
   const navigation = useNavigation();
   const match = useMatch('/:page/:id?');
-  const isCatalog = parsePage(match?.params.page) !== null;
+  const isCatalog = parsePositiveInt(match?.params.page) !== null;
 
   return (
     <>

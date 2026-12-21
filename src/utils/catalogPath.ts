@@ -1,4 +1,5 @@
-export function catalogPath(page: number, search: string): string {
+export function catalogPath(page: number, search: string, id?: number): string {
+  const path = id === undefined ? `/${page}` : `/${page}/${id}`;
   const query = search ? `?${new URLSearchParams({ search })}` : '';
-  return `/${page}${query}`;
+  return path + query;
 }

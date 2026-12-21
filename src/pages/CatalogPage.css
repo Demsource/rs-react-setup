@@ -1,0 +1,17 @@
+.catalog {
+  display: flex;
+  gap: 2rem;
+}
+
+.catalog-list {
+  flex: 1;
+}
+
+.catalog-detail {
+  position: sticky;
+  top: 0;
+  flex: 1;
+  align-self: flex-start;
+  max-height: 100vh;
+  overflow-y: auto;
+}
