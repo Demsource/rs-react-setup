@@ -15,3 +15,11 @@
 - **Decision & justification:** Data mode: "the URL decides what this app fetches, so loaders keep fetching and errors in the routes instead of repeating useEffect, loading and error state in each component."
 - **Concepts explained:** None new this step.
 - **TODO:** Choose URL schema before building the list; decide how to test loaders (step 15).
+
+## 2026-12-21 — Router foundation (steps 6–8)
+
+- **Did:** Added the router, `RootLayout` with nav and `Outlet`, About page, 404 page and `RootError`. Replaced the starter `App` and its test with router and `RootError` tests.
+- **Options considered:** No new decision point; this builds on the router and mode choices above.
+- **Decision & justification:** Follows the logged choices of React Router and data mode.
+- **Concepts explained:** Student explained `Link`/`NavLink` vs `<a>`, why `NavLink` to `/` only matches exactly, and why `RootError` replaces the layout. Coach pointed out that `statusText` can be empty.
+- **TODO:** Handle empty `statusText`; keep the Catalog link active on list pages (step 10).
