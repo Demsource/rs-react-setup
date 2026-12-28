@@ -15,3 +15,16 @@
 - **Decision & justification:** Redux Toolkit: "I want clear conventions and built-in Immer, and I accept more setup." React Router: "I used it in the previous task, so I can set up two simple routes quickly, and I don't need TanStack Router's stronger type-safe params and search handling here."
 - **Concepts explained:** None this step.
 - **TODO:** Install and configure both. Decide the store shape and unit testing strategy.
+
+## 2026-12-28 — Store setup, store shape and unit testing
+
+- **Did:** Installed Redux Toolkit, React Redux and React Router. Added an empty typed store, typed hooks, two placeholder pages in a shared layout, and two routing tests.
+- **Options considered:** Products in the store vs component state; stored vs derived values; testing the store directly vs through components; Vitest mocks vs MSW; shared store vs a new one per test. Reading: `docs/TASK.md`, Redux Essentials, Redux "Writing Tests".
+- **Decision & justification:**
+  - Products slice (`items`, `status`, `error`): "the list survives going to `/cart` and back without refetching." Trade-off: more code than component state.
+  - Cart slice, only `items` (`id`, `title`, `price`, `quantity`): "so cart changes don't touch product data." `/cart` works after a reload without refetching, but a saved price can go stale. Quantity 0 removes the item.
+  - Item count, line total and cart total are calculated in selectors, "so they can never disagree with the items."
+  - Flyout open state: `useState` in `Header`, because nothing outside needs it.
+  - Tests: store logic directly, user behavior through components. Mock `fetch` with Vitest, because there is "one GET request". Trade-off: a wrong URL goes unnoticed unless a test checks it. `makeStore()` in each test, "so no state leaks between tests."
+- **Concepts explained:** Immer drafts vs real mutation; deriving `RootState` from the store.
+- **TODO:** Build the cart slice, then the products slice. Coverage is 62.5% until store tests exist.
