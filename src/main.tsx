@@ -18,6 +18,7 @@ import { Provider } from 'react-redux';
 import { BrowserRouter } from 'react-router';
 import { App } from './App.tsx';
 import { makeStore } from './store/store.ts';
+import './index.css';
 
 const rootElement = document.querySelector('#root');
 if (!rootElement) {

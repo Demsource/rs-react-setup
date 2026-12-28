@@ -60,3 +60,11 @@
 - **Decision & justification:** Each button's accessible name includes the product, so "screen readers and tests can both tell them apart." The page shows a friendly message instead of the technical error. I predicted that "Add to cart" would re-render nothing, because no component on screen reads the cart yet, and it did.
 - **Concepts explained:** None this step.
 - **TODO:** Test the automatic retry on returning to `/`. Build the cart page. Add styling.
+
+## 2026-12-28 — Cart page plan
+
+- **Did:** Planned the cart page. Added a test for the automatic retry on returning to `/` (closes that TODO). 32 tests pass.
+- **Options considered:** − / + buttons vs a number input vs both. Criteria: large amounts, a briefly empty field, keyboard and screen reader use, testing.
+- **Decision & justification:** − / + buttons, "because shop quantities are usually small, and every click gives a valid whole number, so there's no empty or half-typed value to handle." Known limitation: focus drops to `<body>` when "Try again" disappears. I left it because I read `TASK.md` as ruling out `focus()`.
+- **Concepts explained:** By default, React re-renders children along with their parent, even when their props are the same.
+- **TODO:** Build the cart page. Check the re-render prediction in the Profiler, then decide whether the unchanged `CartItem` re-rendering is acceptable.

@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { App } from './App';
 import { mockFetch, okResponse } from './test/fakeFetch';
 import { renderWithProviders } from './test/renderWithProviders';
@@ -40,5 +40,17 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { name: 'Shirt' })).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the flyout open with its count and total across navigation', async () => {
+    const { user } = renderWithProviders(<App />);
+    await user.click(await screen.findByRole('button', { name: 'Add to cart: Shirt' }));
+    await user.click(screen.getByRole('button', { name: 'Cart summary: 1 item' }));
+
+    await user.click(screen.getByRole('link', { name: 'Cart' }));
+
+    const flyout = within(screen.getByRole('region', { name: 'Cart summary' }));
+    expect(flyout.getByText('1 item')).toBeInTheDocument();
+    expect(flyout.getByText('Total: $10.00')).toBeInTheDocument();
   });
 });

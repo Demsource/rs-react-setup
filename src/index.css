@@ -1,0 +1,7 @@
+/* The header, with the cart flyout inside it, stays visible while the page scrolls. */
+header {
+  position: sticky;
+  top: 0;
+  background: Canvas;
+  border-bottom: 1px solid;
+}
