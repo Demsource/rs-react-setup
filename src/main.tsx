@@ -14,15 +14,28 @@
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { Provider } from 'react-redux';
+import { BrowserRouter } from 'react-router';
 import { App } from './App.tsx';
+import { makePersistedStore } from './store/cartStorage.ts';
+import { ThemeProvider } from './theme/ThemeProvider.tsx';
+import './index.css';
 
 const rootElement = document.querySelector('#root');
 if (!rootElement) {
   throw new Error('Root element #root was not found in index.html');
 }
 
+const store = makePersistedStore();
+
 createRoot(rootElement).render(
   <StrictMode>
-    <App />
+    <Provider store={store}>
+      <BrowserRouter>
+        <ThemeProvider>
+          <App />
+        </ThemeProvider>
+      </BrowserRouter>
+    </Provider>
   </StrictMode>,
 );

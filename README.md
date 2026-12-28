@@ -155,3 +155,9 @@ headless, and configured with `--codegen none`.
 > It will **not write your E2E tests** — those are graded work. Playwright's test agents
 > (`npx playwright init-agents`: planner / generator / healer) are not allowed here, and the harness check
 > fails if their files appear.
+
+## Why the theme is in Context and the cart is in the store
+
+The theme is in Context because it's one small value that changes rarely, only when the user flips the switch. Context has no selective subscription, so every component that reads it re-renders on each change. That's fine here, because only the switch reads it and CSS handles the colours.
+
+The cart changes often, and different components need different parts of it: the count, the total or the items. In the store, each one subscribes through a selector: when we measured "Add to cart" with the flyout closed, only `CartCount` re-rendered, and none of the 20 product cards did. If the cart were one Context value, every component reading it would re-render on every cart change, even those that only need the "add" action.
