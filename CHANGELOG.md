@@ -68,3 +68,19 @@
 - **Decision & justification:** − / + buttons, "because shop quantities are usually small, and every click gives a valid whole number, so there's no empty or half-typed value to handle." Known limitation: focus drops to `<body>` when "Try again" disappears. I left it because I read `TASK.md` as ruling out `focus()`.
 - **Concepts explained:** By default, React re-renders children along with their parent, even when their props are the same.
 - **TODO:** Build the cart page. Check the re-render prediction in the Profiler, then decide whether the unchanged `CartItem` re-rendering is acceptable.
+
+## 2026-12-28 — Cart page
+
+- **Did:** Built `CartPage` and `CartItem` (quantity buttons, remove, line and cart totals, empty-cart message) with 5 tests. The render helper now accepts a store. 37 tests pass, statement coverage is 100%.
+- **Options considered:** − at quantity 1: remove the item or disable the button. The unchanged `CartItem` re-rendering: leave it, use `memo`, or pass only an `id`.
+- **Decision & justification:** − is disabled at 1, "because people expect − to lower a number, not delete the item." I left the extra re-render, "because a cart row is small and cheap to render, and it's part of the cart, not the 'unrelated UI' Feature 3 talks about." I'd choose `memo` if carts became long or slow.
+- **Concepts explained:** None this step. My re-render prediction was right: only `CartPage` and both `CartItem`s re-rendered.
+- **TODO:** Build the cart summary. Add styling.
+
+## 2026-12-28 — Cart summary
+
+- **Did:** Added `CartCount`, `CartFlyout` and a toggle button in a sticky header, with tests for count, total, keyboard use and navigation. 41 tests pass, statement coverage is 100%.
+- **Options considered:** Reading the count in `Header` vs a small component; keeping the flyout open vs closing it on page change.
+- **Decision & justification:** `CartCount` reads the count, "so 'Add to cart' re-renders only that number, not the whole header and its links." The flyout stays open on page change, "because Feature 4 says the summary 'persists across navigation'." It sits inside the header, so it pushes the page down instead of covering it.
+- **Concepts explained:** None this step. My prediction was right: with the flyout closed, only `CartCount` re-rendered.
+- **TODO:** Save the cart to `localStorage`. Add styling with the theme.

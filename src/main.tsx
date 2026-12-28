@@ -17,7 +17,7 @@ import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { BrowserRouter } from 'react-router';
 import { App } from './App.tsx';
-import { makeStore } from './store/store.ts';
+import { makePersistedStore } from './store/cartStorage.ts';
 import './index.css';
 
 const rootElement = document.querySelector('#root');
@@ -25,7 +25,7 @@ if (!rootElement) {
   throw new Error('Root element #root was not found in index.html');
 }
 
-const store = makeStore();
+const store = makePersistedStore();
 
 createRoot(rootElement).render(
   <StrictMode>
