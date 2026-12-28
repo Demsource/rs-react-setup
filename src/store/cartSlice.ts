@@ -28,8 +28,10 @@ const cartSlice = createSlice({
         state.items.push({ id, title, price, quantity: 1 });
       }
     },
+    // An unknown id changes nothing, so the items array keeps its reference.
     removeItem(state, action: PayloadAction<number>) {
-      state.items = state.items.filter((item) => item.id !== action.payload);
+      const index = state.items.findIndex((item) => item.id === action.payload);
+      if (index !== -1) state.items.splice(index, 1);
     },
     // Zero or less removes the item. Unknown ids and non-whole numbers are ignored.
     setQuantity(state, action: PayloadAction<{ id: number; quantity: number }>) {

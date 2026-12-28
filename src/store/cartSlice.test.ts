@@ -72,7 +72,7 @@ describe('cart quantity and id edge cases', () => {
     const before = selectCartItems(store.getState());
     store.dispatch(setQuantity({ id: 99, quantity: 3 }));
     store.dispatch(removeItem(99));
-    expect(selectCartItems(store.getState())).toEqual(before);
+    expect(selectCartItems(store.getState())).toBe(before);
   });
 });
 
