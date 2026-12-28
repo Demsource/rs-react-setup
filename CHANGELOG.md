@@ -100,3 +100,23 @@
 - **Decision & justification:** Compare the `items` array with the last saved one using `===`; a product fetch "leaves that array alone, so nothing is saved." `RootState` comes from `rootReducer`, so `makeStore` can use it for its parameter. Valid quantities are whole numbers from 1 up, and one invalid item means the whole saved cart is ignored.
 - **Concepts explained:** Avoiding a circular type by deriving `RootState` from `combineReducers`.
 - **TODO:** Build the theme and styling.
+
+## 2026-12-28 — Theme plan and Context vs store
+
+- **Did:** Planned the theme and wrote the Context vs store rationale, which is also in `README.md`. No code yet.
+- **Options considered:** Context vs store, by how often a value changes, who reads it and what re-renders. Starting theme: always light, system preference or last choice. Reading: `docs/context-api.md`.
+- **Decision & justification:**
+  - Theme in Context: "it's one small value that changes rarely", and "only the switch reads it and CSS handles the colours."
+  - Cart in the store: it "changes often, and different components need different parts of it", so each one subscribes through a selector. "If the cart were one Context value, every component reading it would re-render on every cart change."
+  - Starting theme: the last choice, "because people expect a setting they chose to still be there next time." Light on a first visit or for an invalid saved value.
+  - The value holds `theme` and `toggleTheme`. `useTheme()` throws outside the provider, "so the mistake shows immediately."
+- **Concepts explained:** Context has no selective subscription.
+- **TODO:** Build the theme and styling. Known limit: a saved dark theme may flash light on reload, because the attribute is set in a `useEffect`.
+
+## 2026-12-28 — Theme and styling
+
+- **Did:** Added `ThemeProvider`, `useTheme()`, safe theme storage, `ThemeSwitch` and 6 tests. Styled the app in `index.css` with CSS variables per theme. 62 tests pass, statement coverage is 100%.
+- **Options considered:** How to make the switch accessible; how components get their colours.
+- **Decision & justification:** The switch is a real button with the switch role, "so screen readers hear 'Dark theme' and on or off, and Enter and Space both work." CSS changes the colours, so no component changed for the styling. I measured text contrast of at least 6:1 in both themes.
+- **Concepts explained:** Why the app doesn't re-render: the `children` that `ThemeProvider` receives are "the same element as before, so React skips them." Measured: only `ThemeProvider` and `ThemeSwitch` re-rendered.
+- **TODO:** Write the E2E tests.
