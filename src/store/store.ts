@@ -1,10 +1,11 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { cartReducer } from './cartSlice';
+import { productsReducer } from './productsSlice';
 
 // The app calls this once; each test calls it to get its own clean store.
 export function makeStore() {
   return configureStore({
-    reducer: { cart: cartReducer },
+    reducer: { cart: cartReducer, products: productsReducer },
   });
 }
 

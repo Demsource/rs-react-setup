@@ -28,3 +28,19 @@
   - Tests: store logic directly, user behavior through components. Mock `fetch` with Vitest, because there is "one GET request". Trade-off: a wrong URL goes unnoticed unless a test checks it. `makeStore()` in each test, "so no state leaks between tests."
 - **Concepts explained:** Immer drafts vs real mutation; deriving `RootState` from the store.
 - **TODO:** Build the cart slice, then the products slice. Coverage is 62.5% until store tests exist.
+
+## 2026-12-28 — Cart slice
+
+- **Did:** Added the cart slice (add, remove, set quantity), selectors for items, item count, line total and cart total, `makeStore()`, and store tests. Statement coverage is 95.34%.
+- **Options considered:** How to handle duplicates, invalid quantities, unknown ids and decimal totals; what to derive the store types from.
+- **Decision & justification:** A duplicate raises the quantity by 1, "with no second row." A quantity of 0 or less removes the item. Unknown ids and non-whole quantities are ignored. Totals are added in whole cents, "so 0.1 + 0.2 gives exactly 0.3"; the UI formats the decimals. Types come from `AppStore`, the return type of `makeStore`.
+- **Concepts explained:** How `useSelector` compares results, and when to use `createSelector`.
+- **TODO:** Check whether removing an unknown id creates a new `items` array. Build the products slice.
+
+## 2026-12-28 — Fetching products
+
+- **Did:** Planned the products fetch. Also fixed `removeItem` so an unknown id keeps the same `items` array (closes the cart TODO).
+- **Options considered:** `createAsyncThunk` vs a hand-written thunk (RTK Query is left for Task 4). Criteria: amount of code, how `status` and `error` update, testing failure and retry. Reading: Redux Essentials, part 5.
+- **Decision & justification:** `createAsyncThunk`, "because it dispatches pending, fulfilled and rejected for me, so I only write how each one updates status and error." A failed `response.ok` check throws, so 404 and 500 are rejected like a network failure. `condition` allows a fetch only when the status is idle or failed. Returning to `/` after a failure retries automatically, which I find helpful.
+- **Concepts explained:** `filter` always returns a new array; `toBe` checks the reference, `toEqual` checks the contents.
+- **TODO:** Build and test the products slice.
