@@ -44,3 +44,19 @@
 - **Decision & justification:** `createAsyncThunk`, "because it dispatches pending, fulfilled and rejected for me, so I only write how each one updates status and error." A failed `response.ok` check throws, so 404 and 500 are rejected like a network failure. `condition` allows a fetch only when the status is idle or failed. Returning to `/` after a failure retries automatically, which I find helpful.
 - **Concepts explained:** `filter` always returns a new array; `toBe` checks the reference, `toEqual` checks the contents.
 - **TODO:** Build and test the products slice.
+
+## 2026-12-28 — Products slice
+
+- **Did:** Added the products slice: typed state, `fetchProducts`, selectors and tests for success, a 500, a network failure, wrongly shaped data, retry and skipped requests. 28 tests pass, statement coverage is 97.36%.
+- **Options considered:** How to keep the `any` from `response.json()` contained; when to clear an old error.
+- **Decision & justification:** The response is typed as `unknown`, "so TypeScript won't let me use it until `isProductList` has checked it." Wrongly shaped data counts as a failed request. The old error is cleared in `pending`, "so the user sees the loading message instead of a stale error."
+- **Concepts explained:** When `condition` returns false, no actions are dispatched by default, so `status` stays the same.
+- **TODO:** Build the products UI. `ErrorMessage` should show friendlier text than the technical error.
+
+## 2026-12-28 — Products page
+
+- **Did:** Built the products page (loading, error with "Try again", product list, "Add to cart"), `formatPrice`, shared test helpers and page tests. 31 tests pass, statement coverage is 100%.
+- **Options considered:** How to tell identical "Add to cart" buttons apart; what error text to show.
+- **Decision & justification:** Each button's accessible name includes the product, so "screen readers and tests can both tell them apart." The page shows a friendly message instead of the technical error. I predicted that "Add to cart" would re-render nothing, because no component on screen reads the cart yet, and it did.
+- **Concepts explained:** None this step.
+- **TODO:** Test the automatic retry on returning to `/`. Build the cart page. Add styling.

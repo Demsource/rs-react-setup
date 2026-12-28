@@ -28,4 +28,17 @@ describe('App', () => {
     expect(screen.queryByRole('heading', { name: 'Products' })).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /mini-shop/iu })).toBeInTheDocument();
   });
+
+  it('retries automatically when returning to the products after a failure', async () => {
+    const fetchMock = mockFetch().mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    const { user } = renderWithProviders(<App />);
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('link', { name: 'Cart' }));
+    await user.click(screen.getByRole('link', { name: 'Products' }));
+
+    expect(await screen.findByRole('heading', { name: 'Shirt' })).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
 });
