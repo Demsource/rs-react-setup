@@ -1,0 +1,18 @@
+import type { ReactElement } from 'react';
+import { render } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { Provider } from 'react-redux';
+import { MemoryRouter } from 'react-router';
+import { makeStore } from '../store/store';
+
+// Renders with a router and a new store, so no test sees another test's state.
+export function renderWithProviders(ui: ReactElement) {
+  const store = makeStore();
+  const user = userEvent.setup();
+  render(
+    <Provider store={store}>
+      <MemoryRouter>{ui}</MemoryRouter>
+    </Provider>,
+  );
+  return { store, user };
+}

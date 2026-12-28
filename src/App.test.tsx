@@ -1,25 +1,25 @@
-import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router';
+import { screen } from '@testing-library/react';
 import { App } from './App';
+import { mockFetch, okResponse } from './test/fakeFetch';
+import { renderWithProviders } from './test/renderWithProviders';
 
-function renderApp() {
-  render(
-    <MemoryRouter>
-      <App />
-    </MemoryRouter>,
-  );
-}
+beforeEach(() => {
+  mockFetch().mockResolvedValue(okResponse());
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe('App', () => {
-  it('renders the shop heading', () => {
-    renderApp();
+  it('renders the shop heading and the products', async () => {
+    renderWithProviders(<App />);
     expect(screen.getByRole('heading', { name: /mini-shop/iu })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Shirt' })).toBeInTheDocument();
   });
 
   it('switches between pages and keeps the header', async () => {
-    const user = userEvent.setup();
-    renderApp();
+    const { user } = renderWithProviders(<App />);
     expect(screen.getByRole('heading', { name: 'Products' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('link', { name: 'Cart' }));

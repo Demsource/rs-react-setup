@@ -1,3 +1,4 @@
+import { mockFetch, okResponse, pendingResponse, shirt } from '../test/fakeFetch';
 import {
   fetchProducts,
   PRODUCTS_URL,
@@ -6,20 +7,6 @@ import {
   selectProductsStatus,
 } from './productsSlice';
 import { makeStore, type AppStore } from './store';
-
-const shirt = { id: 1, title: 'Shirt', price: 10, image: 'shirt.png' };
-
-const okResponse = (body: unknown = [shirt]) => Response.json(body);
-const mockFetch = () => vi.spyOn(globalThis, 'fetch');
-
-// A response that stays unfinished until the test resolves it.
-function pendingResponse() {
-  let resolve!: (response: Response) => void;
-  const promise = new Promise<Response>((resolvePromise) => {
-    resolve = resolvePromise;
-  });
-  return { promise, resolve };
-}
 
 function readProducts(store: AppStore) {
   const state = store.getState();
