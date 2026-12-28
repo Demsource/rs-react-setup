@@ -139,3 +139,12 @@
 - **Decision & justification:** The fake API is set up before `page.goto`, and product images are written inline, so nothing depends on the network. Tests change pages by clicking links, because `page.goto` would reload the whole app.
 - **Concepts explained:** None this step.
 - **TODO:** Deploy to Vercel and open the PR.
+
+## 2026-12-28 — E2E review fixes
+
+- **Did:** Made two E2E checks stricter. The navigation test now looks for the "Cart" heading and the item quantity. The error test now checks the message text. All 6 E2E tests pass.
+- **Options considered:** What a user sees only on the cart page; whether the error test should check the message.
+- **Decision & justification:** The old check looked for a "Mug" heading, which is on both pages, so the test passed even when navigation didn't happen. The "Cart" heading and quantities are "what a user sees only on the cart page." I confirmed both tests now fail when the matching part is broken.
+- **Concepts explained:** A test only proves navigation if it checks something unique to the new page.
+- **Skills used:** /e2e-review
+- **TODO:** Deploy to Vercel and open the PR.
