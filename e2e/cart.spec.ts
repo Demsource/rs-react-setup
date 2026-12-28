@@ -24,7 +24,9 @@ test('keeps the cart and the open flyout across navigation', async ({ page }) =>
   const flyout = page.getByRole('region', { name: 'Cart summary' });
 
   await goToCart(page);
-  await expect(page.getByRole('heading', { name: 'Mug' })).toBeVisible();
+  // Only the cart page has this heading and the quantity, so these prove the page changed.
+  await expect(page.getByRole('heading', { name: 'Cart', exact: true })).toBeVisible();
+  await expect(page.getByRole('status', { name: 'Quantity: Mug' })).toHaveText('1');
   await expect(flyout.getByText('Total: $5.50')).toBeVisible();
 
   await page.getByRole('link', { name: 'Products' }).click();

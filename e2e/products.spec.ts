@@ -17,7 +17,7 @@ test('shows an error and recovers with "Try again"', async ({ page }) => {
   // The newest route wins, so the first request fails and later ones succeed.
   await page.route(PRODUCTS_URL, (route) => route.fulfill({ status: 500 }), { times: 1 });
   await page.goto('/');
-  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.getByRole('alert')).toContainText("We couldn't load the products.");
 
   await page.getByRole('button', { name: 'Try again' }).click();
 

@@ -120,3 +120,22 @@
 - **Decision & justification:** The switch is a real button with the switch role, "so screen readers hear 'Dark theme' and on or off, and Enter and Space both work." CSS changes the colours, so no component changed for the styling. I measured text contrast of at least 6:1 in both themes.
 - **Concepts explained:** Why the app doesn't re-render: the `children` that `ThemeProvider` receives are "the same element as before, so React skips them." Measured: only `ThemeProvider` and `ThemeSwitch` re-rendered.
 - **TODO:** Write the E2E tests.
+
+## 2026-12-28 — E2E plan
+
+- **Did:** Planned the Playwright tests. No code yet.
+- **Options considered:** Extra journeys (reload, error and retry, removing an item). Locators in each spec vs helper functions vs a page object. `page.route` vs the real API. Reading: Playwright docs on mocking and isolation.
+- **Decision & justification:**
+  - Journeys: the four required ones plus reload and error + retry, "because those two prove things my unit tests can't." Reload also covers the wiring in `main.tsx`. Removing an item is left out, "since the component test already covers it."
+  - Small helper functions, "because only a few steps repeat." A page object is "too much for about six tests on two pages."
+  - `page.route`, "because CI then can't fail when FakeStore is slow or down, and I can trigger an error on demand." Trade-off: the tests don't prove the real API still sends the expected data, so I check that by hand on the deployed site.
+- **Concepts explained:** Each test gets a new `BrowserContext`, so `localStorage` starts empty; a reload stays in the same context.
+- **TODO:** Write the specs.
+
+## 2026-12-28 — E2E tests
+
+- **Did:** Wrote 6 Playwright tests in `products.spec.ts`, `cart.spec.ts` and `theme.spec.ts`, with shared steps in `helpers.ts`. Removed the starter spec. All 6 pass against the built app. To check that they can fail, I broke cart saving, fetching again after a failure, and setting `data-theme`, one at a time in a temporary copy. Each break failed only the matching test.
+- **Options considered:** How to keep the tests off the internet; how to change pages in a test.
+- **Decision & justification:** The fake API is set up before `page.goto`, and product images are written inline, so nothing depends on the network. Tests change pages by clicking links, because `page.goto` would reload the whole app.
+- **Concepts explained:** None this step.
+- **TODO:** Deploy to Vercel and open the PR.
