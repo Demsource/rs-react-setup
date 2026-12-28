@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { NavLink } from 'react-router';
 import { CartCount } from './CartCount';
 import { CartFlyout } from './CartFlyout';
+import { ThemeSwitch } from './ThemeSwitch';
 
 export function Header() {
   const [isFlyoutOpen, setIsFlyoutOpen] = useState(false);
@@ -22,6 +23,7 @@ export function Header() {
       >
         Cart summary: <CartCount />
       </button>
+      <ThemeSwitch />
       {isFlyoutOpen && <CartFlyout />}
     </header>
   );

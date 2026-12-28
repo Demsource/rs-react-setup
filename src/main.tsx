@@ -18,6 +18,7 @@ import { Provider } from 'react-redux';
 import { BrowserRouter } from 'react-router';
 import { App } from './App.tsx';
 import { makePersistedStore } from './store/cartStorage.ts';
+import { ThemeProvider } from './theme/ThemeProvider.tsx';
 import './index.css';
 
 const rootElement = document.querySelector('#root');
@@ -31,7 +32,9 @@ createRoot(rootElement).render(
   <StrictMode>
     <Provider store={store}>
       <BrowserRouter>
-        <App />
+        <ThemeProvider>
+          <App />
+        </ThemeProvider>
       </BrowserRouter>
     </Provider>
   </StrictMode>,

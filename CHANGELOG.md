@@ -84,3 +84,19 @@
 - **Decision & justification:** `CartCount` reads the count, "so 'Add to cart' re-renders only that number, not the whole header and its links." The flyout stays open on page change, "because Feature 4 says the summary 'persists across navigation'." It sits inside the header, so it pushes the page down instead of covering it.
 - **Concepts explained:** None this step. My prediction was right: with the flyout closed, only `CartCount` re-rendered.
 - **TODO:** Save the cart to `localStorage`. Add styling with the theme.
+
+## 2026-12-28 — Cart persistence plan
+
+- **Did:** Planned how the cart is saved to and loaded from `localStorage`. No code yet.
+- **Options considered:** Middleware (`createListenerMiddleware` or `redux-persist`) vs `store.subscribe` vs a custom hook. Criteria: added code, when it runs, dependence on a mounted component, testing. Reading: Redux Toolkit and Redux docs.
+- **Decision & justification:** `store.subscribe`, "because it's a few lines, needs no extra package, and saves every cart change no matter which component is on screen." The saved cart is passed in as `preloadedState`, so the first render already shows it. Data that is broken or has the wrong shape gives an empty cart. If saving fails, the shop still works. `makeStore()` never touches storage, so tests stay clean by default.
+- **Concepts explained:** None this step.
+- **TODO:** Build and test it. Known limit: with two tabs open, the last one to change the cart overwrites the other's saved version.
+
+## 2026-12-28 — Cart persistence
+
+- **Did:** Added `cartStorage.ts` with `makePersistedStore()`, and tests for reload, broken JSON, wrong shapes and storage that throws. Checked a reload of `/cart` in the browser. 56 tests pass, statement coverage is 100%.
+- **Options considered:** How to save only on cart changes; where to derive `RootState`; how strict to be with saved data.
+- **Decision & justification:** Compare the `items` array with the last saved one using `===`; a product fetch "leaves that array alone, so nothing is saved." `RootState` comes from `rootReducer`, so `makeStore` can use it for its parameter. Valid quantities are whole numbers from 1 up, and one invalid item means the whole saved cart is ignored.
+- **Concepts explained:** Avoiding a circular type by deriving `RootState` from `combineReducers`.
+- **TODO:** Build the theme and styling.
