@@ -6,8 +6,8 @@ import { MemoryRouter } from 'react-router';
 import { makeStore } from '../store/store';
 
 // Renders with a router and a new store, so no test sees another test's state.
-export function renderWithProviders(ui: ReactElement) {
-  const store = makeStore();
+// Pass your own store to start with something already in it.
+export function renderWithProviders(ui: ReactElement, store = makeStore()) {
   const user = userEvent.setup();
   render(
     <Provider store={store}>
