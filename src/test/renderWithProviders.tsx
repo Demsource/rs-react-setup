@@ -8,11 +8,11 @@ import { ThemeProvider } from '../theme/ThemeProvider';
 
 // Renders with a router and a new store, so no test sees another test's state.
 // Pass your own store to start with something already in it.
-export function renderWithProviders(ui: ReactElement, store = makeStore()) {
+export function renderWithProviders(ui: ReactElement, store = makeStore(), path = '/') {
   const user = userEvent.setup();
   render(
     <Provider store={store}>
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[path]}>
         <ThemeProvider>{ui}</ThemeProvider>
       </MemoryRouter>
     </Provider>,

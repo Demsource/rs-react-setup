@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { App } from './App';
+import { makeStore } from './store/store';
 import { mockFetch, okResponse } from './test/fakeFetch';
 import { renderWithProviders } from './test/renderWithProviders';
 
@@ -52,5 +53,18 @@ describe('App', () => {
     const flyout = within(screen.getByRole('region', { name: 'Cart summary' }));
     expect(flyout.getByText('1 item')).toBeInTheDocument();
     expect(flyout.getByText('Total: $10.00')).toBeInTheDocument();
+  });
+});
+
+describe('App addresses', () => {
+  it('opens the cart page directly', () => {
+    renderWithProviders(<App />, makeStore(), '/cart');
+    expect(screen.getByRole('heading', { name: 'Cart' })).toBeInTheDocument();
+  });
+
+  it.each(['/unknown', '/cart/unknown'])('redirects %s to the products page', async (path) => {
+    renderWithProviders(<App />, makeStore(), path);
+    expect(await screen.findByRole('heading', { name: 'Products' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Products' })).toHaveAttribute('aria-current', 'page');
   });
 });
